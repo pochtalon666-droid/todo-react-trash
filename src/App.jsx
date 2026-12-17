@@ -2,7 +2,13 @@ import { useState, useRef, useEffect } from "react";
 import Form from "./components/Form";
 import FilterButton from "./components/FilterButton";
 import Todo from "./components/Todo";
+import TrashView from "./components/TrashView";
 import { nanoid } from "nanoid";
+import {
+  moveToTrash,
+  restoreFromTrash,
+  deletePermanently,
+} from "./modules/trashModule";
 
 function usePrevious(value) {
   const ref = useRef(null);
@@ -22,14 +28,13 @@ const FILTER_NAMES = Object.keys(FILTER_MAP);
 
 function App(props) {
   const [tasks, setTasks] = useState(props.tasks);
+  const [trash, setTrash] = useState([]);
   const [filter, setFilter] = useState("All");
+  const [activeView, setActiveView] = useState("tasks");
 
   function toggleTaskCompleted(id) {
     const updatedTasks = tasks.map((task) => {
-      // if this task has the same ID as the edited task
       if (id === task.id) {
-        // use object spread to make a new obkect
-        // whose `completed` prop has been inverted
         return { ...task, completed: !task.completed };
       }
       return task;
@@ -38,18 +43,38 @@ function App(props) {
   }
 
   function deleteTask(id) {
-    const remainingTasks = tasks.filter((task) => id !== task.id);
-    setTasks(remainingTasks);
+    const result = moveToTrash(tasks, trash, id);
+    if (result.changed) {
+      setTasks(result.tasks);
+      setTrash(result.trash);
+    }
+  }
+
+  function handleRestoreTask(id) {
+    const result = restoreFromTrash(tasks, trash, id);
+    if (result.changed) {
+      setTasks(result.tasks);
+      setTrash(result.trash);
+    }
+  }
+
+  function handlePermanentDeleteTask(id, name) {
+    const confirmed = window.confirm(
+      `Вы уверены, что хотите окончательно удалить задачу "${name}"? Это действие нельзя отменить.`
+    );
+    if (!confirmed) return;
+
+    const result = deletePermanently(trash, id);
+    if (result.changed) {
+      setTrash(result.trash);
+    }
   }
 
   function editTask(id, newName) {
     const editedTaskList = tasks.map((task) => {
-      // if this task has the same ID as the edited task
       if (id === task.id) {
-        // Copy the task and update its name
         return { ...task, name: newName };
       }
-      // Return the original task if it's not the edited task
       return task;
     });
     setTasks(editedTaskList);
@@ -90,7 +115,7 @@ function App(props) {
   const prevTaskLength = usePrevious(tasks.length);
 
   useEffect(() => {
-    if (tasks.length < prevTaskLength) {
+    if (tasks.length < prevTaskLength && listHeadingRef.current) {
       listHeadingRef.current.focus();
     }
   }, [tasks.length, prevTaskLength]);
@@ -98,18 +123,48 @@ function App(props) {
   return (
     <div className="todoapp stack-large">
       <h1>TodoMatic</h1>
-      <Form addTask={addTask} />
-      <div className="filters btn-group stack-exception">{filterList}</div>
-      <h2 id="list-heading" tabIndex="-1" ref={listHeadingRef}>
-        {headingText}
-      </h2>
-      <ul
-        aria-labelledby="list-heading"
-        className="todo-list stack-large stack-exception"
-        role="list"
-      >
-        {taskList}
-      </ul>
+
+      <div className="filters btn-group stack-exception">
+        <button
+          type="button"
+          className="btn toggle-btn"
+          aria-pressed={activeView === "tasks"}
+          onClick={() => setActiveView("tasks")}
+        >
+          Задачи ({tasks.length})
+        </button>
+        <button
+          type="button"
+          className="btn toggle-btn"
+          aria-pressed={activeView === "trash"}
+          onClick={() => setActiveView("trash")}
+        >
+          Корзина ({trash.length})
+        </button>
+      </div>
+
+      {activeView === "tasks" ? (
+        <>
+          <Form addTask={addTask} />
+          <div className="filters btn-group stack-exception">{filterList}</div>
+          <h2 id="list-heading" tabIndex="-1" ref={listHeadingRef}>
+            {headingText}
+          </h2>
+          <ul
+            aria-labelledby="list-heading"
+            className="todo-list stack-large stack-exception"
+            role="list"
+          >
+            {taskList}
+          </ul>
+        </>
+      ) : (
+        <TrashView
+          trashItems={trash}
+          onRestore={handleRestoreTask}
+          onPermanentDelete={handlePermanentDeleteTask}
+        />
+      )}
     </div>
   );
 }

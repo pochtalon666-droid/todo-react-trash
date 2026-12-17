@@ -1,46 +1,44 @@
-# todo-react
+# Todo React — Модуль корзины задач (Вариант 5)
 
-Sample todo app built with the React/ReactDOM framework. For the accompanying documentation, see
-[Understanding client-side JavaScript frameworks
-: React tutorials](https://wiki.developer.mozilla.org/en-US/docs/Learn/Tools_and_testing/Client-side_JavaScript_frameworks#React_tutorials).
+Веб-приложение для управления списком задач на базе учебного проекта MDN Todo React с интегрированным модулем корзины задач.
 
-For the live version, see https://mdn.github.io/todo-react/.
+## Сведения об авторе
+- **Студент:** Лазарев Станислав Дмитриевич
+- **Группа:** И9-23Г
+- **Практика:** Производственная практика ПП.02.01 (ПМ.02 «Осуществление интеграции программных модулей»)
+- **Вариант:** 5 — Модуль корзины задач
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Требования к окружению
+- Node.js версии 18.0 или выше
+- npm версии 9.0 или выше
+- Современный веб-браузер (Google Chrome, Edge, Firefox)
 
-## Getting started
-
-To get this app running locally, you'll need to have [Node.js](https://nodejs.org/en/) and [Yarn](https://yarnpkg.com/getting-started/install) installed on your machine.
-In the project directory, you can run:
-
+## Установка и запуск
 ```bash
-yarn && yarn start
+# 1. Клонирование репозитория
+git clone <URL_вашего_репозитория>
+cd todo-react-trash
+
+# 2. Установка зависимостей
+npm install
+
+# 3. Запуск в режиме разработки
+npm run dev
+
+# 4. Сборка производственной версии
+npm run build
 ```
 
-More information about the available commands can be found in the [Contributing](CONTRIBUTING.md) guide.
+## Запуск модульных тестов
+```bash
+node --test tests/trashModule.test.js
+```
 
-## Learn More
+## Пример использования нового модуля
+1. На главном экране **«Задачи»** нажмите кнопку **«Delete»** у любой задачи — задача переместится в корзину с фиксацией даты и времени удаления, а счётчик основного списка уменьшится на 1.
+2. Перейдите на экран **«Корзина (N)»** — отобразится список удалённых задач с названием, статусом выполнения и датой удаления.
+3. Нажмите **«Восстановить»**, чтобы вернуть задачу в основной список с прежним идентификатором (`id`) и статусом.
+4. Нажмите **«Удалить окончательно»** и подтвердите действие в диалоговом окне для безвозвратного удаления (при отмене задача остаётся в корзине).
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-The following sections are recommended:
-
-- [Code Splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-- [Analyzing the Bundle Size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-- [Making a Progressive Web App](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-- [Advanced Configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-- [Deployment](https://facebook.github.io/create-react-app/docs/deployment)
-- [npm run build fails to minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-## Contributing
-
-Our project welcomes contributions from any member of our community.
-To get started contributing, please see our [Contributor Guide](CONTRIBUTING.md).
-
-By participating in and contributing to our projects and discussions, you acknowledge that you have read and agree to our [Code of Conduct](CODE_OF_CONDUCT.md).
-
-## License
-
-This project is licensed under the [LICENSE](LICENSE).
+## Известные ограничения
+- В текущей конфигурации состояние задач и корзины хранится в оперативной памяти браузера в рамках сессии (при обновлении страницы восстанавливается начальный список задач).
