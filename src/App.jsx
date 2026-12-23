@@ -31,6 +31,7 @@ function App(props) {
   const [trash, setTrash] = useState([]);
   const [filter, setFilter] = useState("All");
   const [activeView, setActiveView] = useState("tasks");
+  const [trashError, setTrashError] = useState("");
 
   function toggleTaskCompleted(id) {
     const updatedTasks = tasks.map((task) => {
@@ -43,31 +44,38 @@ function App(props) {
   }
 
   function deleteTask(id) {
-    const result = moveToTrash(tasks, trash, id);
-    if (result.changed) {
-      setTasks(result.tasks);
-      setTrash(result.trash);
-    }
+  const res = moveToTrash(tasks, trash, id);
+  if (res.changed) {
+    setTasks(res.tasks);
+    setTrash(res.trash);
+    setTrashError("");
+  }
   }
 
-  function handleRestoreTask(id) {
-    const result = restoreFromTrash(tasks, trash, id);
-    if (result.changed) {
-      setTasks(result.tasks);
-      setTrash(result.trash);
-    }
+ function handleRestoreTask(id) {
+  const res = restoreFromTrash(tasks, trash, id);
+  if (res.changed) {
+    setTasks(res.tasks);
+    setTrash(res.trash);
+    setTrashError("");
+  } else if (res.error === "DUPLICATE_ID") {
+    setTrashError("Конфликт id при восстановлении.");
+  }
   }
 
   function handlePermanentDeleteTask(id, name) {
-    const confirmed = window.confirm(
-      `Вы уверены, что хотите окончательно удалить задачу "${name}"? Это действие нельзя отменить.`
-    );
-    if (!confirmed) return;
-
-    const result = deletePermanently(trash, id);
-    if (result.changed) {
-      setTrash(result.trash);
-    }
+  if (
+    !window.confirm(
+      `Окончательно удалить задачу "${name}"? Это действие нельзя отменить.`
+    )
+  ) {
+    return;
+  }
+  const res = deletePermanently(trash, id);
+  if (res.changed) {
+    setTrash(res.trash);
+    setTrashError("");
+  }
   }
 
   function editTask(id, newName) {
@@ -161,6 +169,7 @@ function App(props) {
       ) : (
         <TrashView
           trashItems={trash}
+          errorMessage={trashError}
           onRestore={handleRestoreTask}
           onPermanentDelete={handlePermanentDeleteTask}
         />

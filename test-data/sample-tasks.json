@@ -1,29 +1,17 @@
 {
-  "description": "Тестовые наборы данных для проверки модуля корзины задач (Вариант 5)",
-  "valid_tasks": [
-    {
-      "id": "todo-0",
-      "name": "Eat",
-      "completed": true
-    },
-    {
-      "id": "todo-1",
-      "name": "Sleep",
-      "completed": false
-    },
-    {
-      "id": "todo-2",
-      "name": "Repeat",
-      "completed": false
-    }
+  "initialTasks": [
+    { "id": "todo-0", "name": "Eat", "completed": true },
+    { "id": "todo-1", "name": "Sleep", "completed": false },
+    { "id": "todo-2", "name": "Repeat", "completed": false }
   ],
-  "boundary_cases": {
-    "empty_tasks": [],
-    "empty_trash": []
+  "boundaryCases": {
+    "emptyTrash": [],
+    "whitespaceId": "   ",
+    "duplicateTask": { "id": "todo-0", "name": "Eat", "completed": true }
   },
-  "invalid_inputs": {
-    "non_existent_id": "todo-999",
-    "empty_id": "",
-    "invalid_date": "not-a-valid-date"
+  "invalidCases": {
+    "unknownId": "unknown-id",
+    "badDate": "bad-date",
+    "nullDate": null
   }
 }
